@@ -1,9 +1,10 @@
 package holy
 
-import "core:fmt"
 import "vendor:glfw"
 import vk "vendor:vulkan"
 
+
+holys: ^GPU
 
 GPU :: struct {
 	//Window
@@ -25,31 +26,31 @@ GPU :: struct {
 }
 
 
-gpu_initialize :: proc(ctx: ^GPU) -> (ok: bool) {
-	if !create_context(ctx) {
+gpu_initialize :: proc(gpu: ^GPU) -> (ok: bool) {
+	holys = gpu
+	if !create_context() {
 		return false
 	}
-	if !create_surface(ctx) {
+	if !create_surface() {
 		return false
 	}
-	if !find_physical_device(ctx) {
+	if !find_physical_device() {
 		return false
 	}
-	if !find_graphics_queue(ctx) {
+	if !find_graphics_queue() {
 		return false
 	}
-	if !create_logical_device(ctx) {
+	if !create_logical_device() {
 		return false
 	}
-
-	if !create_swapchain(ctx) {
+	if !create_swapchain() {
 		return false
 	}
 
 	return true
 }
 
-create_context :: proc(ctx: ^GPU) -> (ok: bool) {
+create_context :: proc() -> (ok: bool) {
 
 	app_info: vk.ApplicationInfo
 	app_info.sType = vk.StructureType.APPLICATION_INFO
@@ -67,34 +68,35 @@ create_context :: proc(ctx: ^GPU) -> (ok: bool) {
 	create_info.enabledExtensionCount = u32(len(extension))
 	create_info.ppEnabledExtensionNames = raw_data(extension)
 
-	vk.CreateInstance(&create_info, nil, &ctx.instance)
-	vk.GetInstanceProcAddr(ctx.instance, "")
-	vk.load_proc_addresses_instance(ctx.instance)
+	vk.CreateInstance(&create_info, nil, &holys.instance)
+	vk.GetInstanceProcAddr(holys.instance, "")
+	vk.load_proc_addresses_instance(holys.instance)
 	return true
 }
 
 
-create_surface :: proc(ctx: ^GPU) -> (ok: bool) {
-	if glfw.CreateWindowSurface(ctx.instance, ctx.window, nil, &ctx.surface) != vk.Result.SUCCESS {
+create_surface :: proc() -> (ok: bool) {
+	if glfw.CreateWindowSurface(holys.instance, holys.window, nil, &holys.surface) !=
+	   vk.Result.SUCCESS {
 		return false
 	}
 	return true
 }
 
 
-// initialize_vma :: proc(ctx: ^GPU) -> (ok: bool) {
+// initialize_vma :: proc( ) -> (ok: bool) {
 // 	vma_vulkan_function := vma.create_vulkan_functions()
 
 // 	vma_create_info: vma.AllocatorCreateInfo = {
 // 		flags            = {.BUFFER_DEVICE_ADDRESS},
-// 		instance         = ctx.instance,
-// 		physicalDevice   = ctx.physical_device,
-// 		device           = ctx.device,
+// 		instance         = holys.instance,
+// 		physicalDevice   = holys.physical_device,
+// 		device           = holys.device,
 // 		pVulkanFunctions = &vma_vulkan_function,
 // 		vulkanApiVersion = vk.API_VERSION_1_4,
 // 	}
 
-// 	vkCheck(vma.CreateAllocator(vma_create_info, &ctx.allocator))
+// 	vkCheck(vma.CreateAllocator(vma_create_info, &holys.allocator))
 
 // 	return true
 // }

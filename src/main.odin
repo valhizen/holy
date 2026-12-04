@@ -2,12 +2,14 @@ package main
 
 import "core:fmt"
 
+import "core:log"
 import "holy"
 import "platform"
 import "vendor:glfw"
 import vk "vendor:vulkan"
 
 main :: proc() {
+	context.logger = log.create_console_logger()
 	window := platform.create_window()
 	defer (platform.shutdown_window(window))
 
@@ -25,8 +27,8 @@ main :: proc() {
 		fmt.print("Failed to create GPU")
 	}
 
-
 	for !platform.should_window_close(window) {
 		platform.poll_events()
+		free_all(context.temp_allocator)
 	}
 }

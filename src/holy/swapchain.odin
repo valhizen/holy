@@ -11,18 +11,19 @@ HOLY_SWAPCHAIN :: struct {
 	format:     vk.Format,
 }
 
-create_swapchain :: proc(ctx: ^GPU) -> (ok: bool) {
+create_swapchain :: proc() -> (ok: bool) {
 	swapchain_width: u32
 	swapchain_height: u32
 
-	surface_capabilites: [^]vk.SurfaceCapabilitiesKHR
-	vkCheck(
-		vk.GetPhysicalDeviceSurfaceCapabilitiesKHR(
-			ctx.physical_device,
-			ctx.surface,
-			surface_capabilites,
-		),
+	surface_capabilites: vk.SurfaceCapabilitiesKHR
+
+	result := vk.GetPhysicalDeviceSurfaceCapabilitiesKHR(
+		holys.physical_device,
+		holys.surface,
+		&surface_capabilites,
 	)
+
+	fmt.printfln("Result : ", result)
 
 	fmt.println("capabilities : ", surface_capabilites)
 	// swapchain_create_info: vk.SwapchainCreateInfoKHR = {

@@ -1,30 +1,28 @@
 package holy
 
-import "core:c"
 import "core:fmt"
 import vk "vendor:vulkan"
 
-find_physical_device :: proc(ctx: ^GPU) -> (ok: bool) {
+find_physical_device :: proc() -> (ok: bool) {
 	device_count: u32 = 0
-	vkCheck(vk.EnumeratePhysicalDevices(ctx.instance, &device_count, nil))
+	vkCheck(vk.EnumeratePhysicalDevices(holys.instance, &device_count, nil))
 
 	device := make([]vk.PhysicalDevice, device_count, context.temp_allocator)
-	vk.EnumeratePhysicalDevices(ctx.instance, &device_count, raw_data(device))
-	ctx.physical_device = device[1]
+	vk.EnumeratePhysicalDevices(holys.instance, &device_count, raw_data(device))
+	holys.physical_device = device[1]
 	return true
 	// properties: vk.PhysicalDeviceProperties
-	// vk.GetPhysicalDeviceProperties(ctx.physical_device, &properties)
+	// vk.GetPhysicalDeviceProperties(  holys.physical_device, &properties)
 }
 
-create_logical_device :: proc(ctx: ^GPU) -> (ok: bool) {
+create_logical_device :: proc() -> (ok: bool) {
 	queue_priority: f32 = 1.0
 
 	graphics_queue_info: vk.DeviceQueueCreateInfo
 	graphics_queue_info.sType = vk.StructureType.DEVICE_QUEUE_CREATE_INFO
 	graphics_queue_info.pQueuePriorities = &queue_priority
 	graphics_queue_info.queueCount = 1
-	graphics_queue_info.queueFamilyIndex = ctx.graphics_queue_family_index
-
+	graphics_queue_info.queueFamilyIndex = holys.graphics_queue_family_index
 
 	supported_features_14: vk.PhysicalDeviceVulkan14Features = {
 		sType = vk.StructureType.PHYSICAL_DEVICE_VULKAN_1_4_FEATURES,
@@ -46,20 +44,14 @@ create_logical_device :: proc(ctx: ^GPU) -> (ok: bool) {
 		pNext = &supported_features_12,
 	}
 
-
-	vk.GetPhysicalDeviceFeatures2(ctx.physical_device, &supported_features)
-
+	vk.GetPhysicalDeviceFeatures2(holys.physical_device, &supported_features)
 	// check if what we need is supported
-
-
 	if !supported_features_13.dynamicRendering ||
 	   !supported_features_13.synchronization2 ||
 	   !supported_features_12.timelineSemaphore {
 		fmt.panicf("Supported Features not avilable")
 	}
-
 	// feature creation
-
 
 	features_14: vk.PhysicalDeviceVulkan14Features = {
 		sType = vk.StructureType.PHYSICAL_DEVICE_VULKAN_1_4_FEATURES,
@@ -68,7 +60,7 @@ create_logical_device :: proc(ctx: ^GPU) -> (ok: bool) {
 
 	features_13: vk.PhysicalDeviceVulkan13Features = {
 		sType            = vk.StructureType.PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
-		pNext            = &supported_features_14,
+		pNext            = &features_14,
 		synchronization2 = true,
 		dynamicRendering = true,
 	}
@@ -76,7 +68,7 @@ create_logical_device :: proc(ctx: ^GPU) -> (ok: bool) {
 
 	features_12: vk.PhysicalDeviceVulkan12Features = {
 		sType             = vk.StructureType.PHYSICAL_DEVICE_VULKAN_1_2_FEATURES,
-		pNext             = &supported_features_13,
+		pNext             = &features_13,
 		timelineSemaphore = true,
 	}
 
@@ -98,8 +90,8 @@ create_logical_device :: proc(ctx: ^GPU) -> (ok: bool) {
 	}
 
 
-	vkCheck(vk.CreateDevice(ctx.physical_device, &device_create_info, nil, &ctx.device))
-	vk.GetDeviceQueue(ctx.device, ctx.graphics_queue_family_index, 0, &ctx.graphics_queue)
+	vkCheck(vk.CreateDevice(holys.physical_device, &device_create_info, nil, &holys.device))
+	vk.GetDeviceQueue(holys.device, holys.graphics_queue_family_index, 0, &holys.graphics_queue)
 
 	return true
 }
